@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Narmada - Pollution Hotspots</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1a1a1a;line-height:1.4}
+header{background:#00695c;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+label{display:block;margin:8px 0 2px;font-size:.9rem}input{width:100%}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #eee;padding:6px;text-align:left}
+.bar{height:12px;background:#b3261e;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+<h1>Pollution Hotspots</h1>
+<p>Project Narmada - rank river stretches by a simple score</p>
+</header>
+<main>
+<div class="card note"><strong>Sample data.</strong> The stretches and their counts are made up. The score is a teaching tool, not an official assessment.</div>
+
+<div class="card">
+<h3>How much each factor counts</h3>
+<label>Drains feeding into the river: <b id="w1-v">3</b></label><input type="range" id="w1" min="0" max="5" value="3">
+<label>Sewage outfalls or unconnected drains: <b id="w2-v">4</b></label><input type="range" id="w2" min="0" max="5" value="4">
+<label>Solid waste on banks (score 1 to 5): <b id="w3-v">2</b></label><input type="range" id="w3" min="0" max="5" value="2">
+<label>Citizen reports: <b id="w4-v">1</b></label><input type="range" id="w4" min="0" max="5" value="1">
+</div>
+
+<div class="card">
+<h3>Ranking</h3>
+<table><thead><tr><th>Rank</th><th>Stretch (sample)</th><th>Score</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</main>
+<script>
+const stretches = [
+  {name:'Sample Stretch 1 (upstream)', drains:2, outfalls:1, waste:2, reports:3},
+  {name:'Sample Stretch 2 (market side)', drains:5, outfalls:3, waste:4, reports:8},
+  {name:'Sample Stretch 3 (temple ghat)', drains:1, outfalls:0, waste:3, reports:6},
+  {name:'Sample Stretch 4 (bridge)', drains:3, outfalls:2, waste:2, reports:2},
+  {name:'Sample Stretch 5 (colony outlet)', drains:4, outfalls:4, waste:1, reports:5},
+  {name:'Sample Stretch 6 (quiet bend)', drains:0, outfalls:0, waste:1, reports:0},
+  {name:'Sample Stretch 7 (industrial edge)', drains:2, outfalls:3, waste:3, reports:4}
+];
+const ids = ['w1','w2','w3','w4'];
+
+function read(){ return ids.map(id => Number(document.getElementById(id).value)); }
+
+function render(){
+  const [w1,w2,w3,w4] = read();
+  ids.forEach((id,i) => document.getElementById(id + '-v').textContent = read()[i]);
+  const scored = stretches.map(s => ({
+    ...s,
+    score: w1*s.drains + w2*s.outfalls + w3*s.waste + w4*s.reports
+  })).sort((a,b) => b.score - a.score);
+  const max = Math.max(1, ...scored.map(s => s.score));
+  document.getElementById('rows').innerHTML = scored.map((s,i) =>
+    `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.score}</td>
+     <td style="width:35%"><div class="bar" style="width:${(s.score/max*100).toFixed(0)}%"></div></td></tr>`).join('');
+}
+ids.forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
